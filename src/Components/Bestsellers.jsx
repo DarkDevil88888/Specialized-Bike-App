@@ -1,0 +1,70 @@
+import React from "react";
+import { Box, Button, Flex, Heading } from "@chakra-ui/react";
+import ProductCard from "./ProductCard";
+import { useEffect } from "react";
+import { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
+const getData = (setData, setLoading) => {
+  axios
+    .get(`${process.env.REACT_APP_API_URL}/products?_page=8&_limit=4`)
+    .then((res) => {
+      setData(res.data.data);
+      setLoading(false);
+    })
+    .catch((err) => { });
+};
+
+const Bestsellers = () => {
+  const [data, setData] = useState([]);
+  const [isLoading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    setLoading(true);
+    getData(setData, setLoading);
+  }, []);
+
+  return (
+    <Box
+      textAlign={"left"}
+      mx={{ base: "30px", sm: "100px", md: "50px" }}
+      my={"40px"}
+    >
+      {isLoading ? (
+        <Heading>Loading...</Heading>
+      ) : (
+        <>
+          <Box my={"20px"}>
+            <Heading>CHOOSE OUR BEST SELLERS</Heading>
+          </Box>
+          <Box my={"20px"} >
+            <Flex
+              gap={{ base: "9px", md: "20px" }}
+              direction={{ base: "column", md: "row" }}
+            >
+              {data?.map((prod) => {
+                return (
+                  <ProductCard productData={prod} key={prod.id} w="30%" />
+                );
+              })}
+            </Flex>
+          </Box>
+          <Box>
+            <Button
+              variant={"outline"}
+              colorScheme="yellow"
+              onClick={() => navigate("/productPage")}
+            >
+              {" "}
+              CATALOGUE{" "}
+            </Button>
+          </Box>
+        </>
+      )}
+    </Box>
+  );
+};
+
+export default Bestsellers;
